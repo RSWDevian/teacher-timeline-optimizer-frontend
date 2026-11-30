@@ -1,0 +1,96 @@
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-main {
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  min-height: 100dvh;
+}
+
+/* Timetable grid */
+.tt-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+  min-width: 640px;
+}
+.tt-grid th {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px;
+}
+.tt-grid th.tt-rowhead {
+  width: 92px;
+  text-align: left;
+}
+.tt-cell {
+  vertical-align: top;
+  height: 84px;
+  padding: 4px;
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  border: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
+}
+.tt-cell.tt-changed {
+  outline: 2px dashed var(--mantine-color-orange-5);
+  outline-offset: -2px;
+}
+.tt-chip {
+  border-radius: var(--mantine-radius-sm);
+  padding: 4px 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  border-left: 3px solid var(--chip-accent);
+  background: var(--chip-bg);
+}
+
+/* Availability picker */
+.av-grid {
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+.av-cell {
+  width: 52px;
+  height: 34px;
+  border-radius: var(--mantine-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 120ms ease, transform 80ms ease;
+}
+.av-cell:active { transform: scale(0.96); }
+.av-cell[data-free='true'] {
+  background: light-dark(var(--mantine-color-teal-1), rgba(18, 184, 134, 0.25));
+  color: light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-2));
+}
+.av-cell[data-free='false'] {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  color: var(--mantine-color-dimmed);
+  border-color: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, light-dark(rgba(0,0,0,0.04), rgba(255,255,255,0.05)) 6px 12px);
+}
+.av-head {
+  cursor: pointer;
+  user-select: none;
+}
+
+.scenario-card {
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.scenario-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+@media print {
+  .no-print, .mantine-AppShell-header, .mantine-AppShell-navbar { display: none !important; }
+  .mantine-AppShell-main { padding: 0 !important; }
+  .app-main { background: white; }
+  .tt-cell { border-color: #ccc; }
+}
