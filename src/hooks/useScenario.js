@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { api, pollJob, toPayload } from '../api/client'
+import { api, toPayload } from '../api/client'
 import { DEFAULT_PREFERENCES } from '../api/constants'
 
 const normalize = (s) => ({
@@ -110,24 +110,23 @@ export function useScenario(id) {
 
   const discard = useCallback(() => setDraft(saved ? normalize(saved) : null), [saved])
 
-  /** Saves if needed, runs the async job, returns { result, schedule_id }. */
+  /** Saves if needed, runs the solver (synchronous request), returns { result, schedule_id }. */
   const optimize = useCallback(async () => {
     if (dirty) await save()
-    const signal = { cancelled: false }
-    cancelRef.current = signal
+    const controller = new AbortController()
+    cancelRef.current = controller
     setOptimizing({ startedAt: Date.now() })
     try {
-      const { job_id: jobId } = await api.startOptimize(id)
-      const job = await pollJob(jobId, { signal })
-      if (job.schedule_id) await loadSchedules()
-      return job
+      const { schedule_id: scheduleId, ...result } = await api.optimize(id, { signal: controller.signal })
+      if (scheduleId) await loadSchedules()
+      return { result, schedule_id: scheduleId }
     } finally {
       setOptimizing(null)
       cancelRef.current = null
     }
   }, [dirty, save, id, loadSchedules])
 
-  const cancelOptimize = useCallback(() => { if (cancelRef.current) cancelRef.current.cancelled = true }, [])
+  const cancelOptimize = useCallback(() => { cancelRef.current?.abort() }, [])
 
   const deleteSchedule = useCallback(async (scheduleId) => {
     await api.deleteSchedule(id, scheduleId)

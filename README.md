@@ -64,7 +64,7 @@ through CORS, so no backend change is needed for a separate frontend domain.
     score, solve time, independent-checker result, teacher workload and room usage) and a
     timetable that can be viewed by class group, teacher, room or course. **Compare mode**
     outlines the cells that differ from another run. Export to CSV or JSON, or print.
-- **Optimize**: saves unsaved edits, runs the solver as a background job with a progress
+- **Optimize**: saves unsaved edits, runs the solver (one synchronous request, so it works on serverless hosts) with a progress
   dialog, and explains why when no timetable is possible.
 - Unsaved-change tracking with Save (⌘/Ctrl+S), Discard, and a warning before leaving the page.
 - Light, dark and system themes; responsive down to phone width; print styles for timetables.

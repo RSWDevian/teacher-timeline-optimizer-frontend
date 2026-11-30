@@ -24,8 +24,9 @@ async function request(path, options = {}) {
       headers: { 'Content-Type': 'application/json' },
       ...options,
     })
-  } catch {
-    throw new ApiError('Cannot reach the API server. Is the backend running on port 8000?', 0)
+  } catch (e) {
+    if (e.name === 'AbortError') throw new ApiError('Stopped waiting for the optimizer.', -1)
+    throw new ApiError('Cannot reach the API server. Is the backend running?', 0)
   }
   if (!res.ok) {
     let message = res.statusText || `HTTP ${res.status}`
@@ -49,8 +50,8 @@ export const api = {
   updateScenario: (id, data) => request(`/api/scenarios/${id}`, json('PUT', toPayload(data))),
   deleteScenario: (id) => request(`/api/scenarios/${id}`, { method: 'DELETE' }),
 
-  startOptimize: (id) => request(`/api/scenarios/${id}/optimize?async=true`, { method: 'POST' }),
-  getJob: (jobId) => request(`/api/jobs/${jobId}`),
+  // Synchronous solve: works on serverless hosts (the async job mode keeps jobs in server memory).
+  optimize: (id, { signal } = {}) => request(`/api/scenarios/${id}/optimize`, { method: 'POST', signal }),
 
   listSchedules: (scenarioId) => request(`/api/scenarios/${scenarioId}/schedules`),
   deleteSchedule: (scenarioId, scheduleId) =>
@@ -68,20 +69,4 @@ export function toPayload(s) {
     courses: s.courses || [],
     preferences: s.preferences || {},
   }
-}
-
-/**
- * Poll an async optimization job until it finishes.
- * `signal.cancelled = true` stops polling (the server job keeps running).
- */
-export async function pollJob(jobId, { intervalMs = 400, timeoutMs = 180000, signal } = {}) {
-  const start = Date.now()
-  while (Date.now() - start < timeoutMs) {
-    if (signal?.cancelled) throw new ApiError('Stopped waiting for the optimizer.', -1)
-    const job = await api.getJob(jobId)
-    if (job.status === 'done') return job
-    if (job.status === 'failed') throw new ApiError(job.error || 'Optimization job failed', 500)
-    await new Promise((r) => setTimeout(r, intervalMs))
-  }
-  throw new ApiError('Timed out waiting for the optimizer.', 408)
 }
