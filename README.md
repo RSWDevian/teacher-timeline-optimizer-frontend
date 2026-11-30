@@ -34,9 +34,11 @@ The app is a static single-page app: build it, serve `dist/`, and point it at th
 1. Import this repo in Vercel or Netlify. The framework preset is **Vite**.
    - Build command: `npm run build`
    - Output directory: `dist`
-2. Add an environment variable **`VITE_API_BASE`** set to the backend's public URL, for
-   example `https://timetable-api.example.com` (see `.env.example`). It is baked in at build
-   time, so redeploy after you change it.
+2. The backend URL comes from **`.env.production`**, currently the live backend
+   `https://teacher-timeline-optimizer.vercel.app`, so no dashboard setting is needed.
+   To point at a different backend, set a **`VITE_API_BASE`** environment variable in the
+   hosting dashboard; it overrides the file. The URL is baked in at build time, so redeploy
+   after you change it.
 3. Deep links such as `/scenarios/3/schedules` are rewritten to `index.html` by
    `vercel.json` (Vercel) and `public/_redirects` (Netlify).
 
